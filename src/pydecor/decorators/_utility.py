@@ -141,14 +141,16 @@ class ClassWrapper(object):
 
     @classmethod
     def _get_class_attrs(cls, wrapped, decorator, instance_methods_only):
-        """Get the attrs for a new class instance
 
-        :param type wrapped: a reference to the class to be wrapped
-        :param Union[FunctionType,MethodType,type] decorator:
-            the decorator to apply to the
-            functions and methods of the wrapped class
-        """
-        attrs = {}
+        attrs.update(
+            {
+                "__wrapped__": wrapped,
+                "__decorator__": decorator,
+                "__decoropts__": {  # type: ignore
+                    "instance_methods_only": instance_methods_only
+                },
+            }
+        )
 
         for k, v in wrapped.__dict__.items():
             if not k.startswith("__"):
@@ -166,18 +168,16 @@ class ClassWrapper(object):
                         attrs[k] = v
                 else:
                     attrs[k] = v
+        """Get the attrs for a new class instance
 
-        attrs.update(
-            {
-                "__wrapped__": wrapped,
-                "__decorator__": decorator,
-                "__decoropts__": {  # type: ignore
-                    "instance_methods_only": instance_methods_only
-                },
-            }
-        )
+        :param type wrapped: a reference to the class to be wrapped
+        :param Union[FunctionType,MethodType,type] decorator:
+            the decorator to apply to the
+            functions and methods of the wrapped class
+        """
 
         return attrs
+        attrs = {}
 
     @classmethod
     def wrap(cls, wrapped, decorator, instance_methods_only=False):
