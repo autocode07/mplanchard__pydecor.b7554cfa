@@ -201,27 +201,27 @@ def before(
 
     def decorator(decorated):
         """Return a decorated function."""
-
+    
         def wrapper(*args, **kwargs):
-            """Call the before and decorated functions."""
-            fn = func
-
+            """The function that replaces the decorated one"""
             decor = Decorated(decorated, args, kwargs)
-            fret = fn(decor, **extras)
-
+            fret = func(decor, **extras)
+        
+            # If func returns new args/kwargs, use those; otherwise use originals
             if fret is not None:
-                args, kwargs = fret
-
-            ret = decor(*args, **kwargs)
-            return ret
-
+                if isinstance(fret, tuple) and len(fret) == 2:
+                    new_args, new_kwargs = fret
+                    return decor(new_args, **new_kwargs)
+        
+            return decor(*args, **kwargs)
+    
         if implicit_method_decoration and isclass(decorated):
             return ClassWrapper.wrap(
                 decorated,
                 decorator,
                 instance_methods_only=instance_methods_only,
             )
-
+    
         # Equivalent to @wraps(decorated) on `wrapper`
         return wraps(decorated)(wrapper)
 
