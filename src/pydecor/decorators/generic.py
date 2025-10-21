@@ -341,7 +341,15 @@ def instead(
         def wrapper(*args, **kwargs):
             """The function that replaces the decorated one"""
             decor = Decorated(decorated, args, kwargs)
-            return func(decor, **extras)
+            fret = func(decor, **extras)
+    
+            # If the before function returns a tuple and dict, use those as new args
+            if fret is not None and isinstance(fret, tuple) and len(fret) == 2:
+                new_args, new_kwargs = fret
+                return decor(new_args, **new_kwargs)
+    
+            # Otherwise, call with original arguments
+            return decor(*args, **kwargs)
 
         if implicit_method_decoration and isclass(decorated):
             return ClassWrapper.wrap(
