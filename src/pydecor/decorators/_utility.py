@@ -109,9 +109,6 @@ class ClassWrapper(object):
     __decorator__ = None
     __decoropts__ = None
 
-    def __init__(self, *args, **kwargs):
-        self.__wrapped__ = self.__wrapped__(*args, **kwargs)  # type: ignore
-
     def __getattribute__(self, item):
 
         if item in ("__wrapped__", "__decorator__", "__decoropts__"):
@@ -138,6 +135,9 @@ class ClassWrapper(object):
             return decor(attr)
 
         return attr
+
+    def __init__(self, *args, **kwargs):
+        self.__wrapped__ = self.__wrapped__(*args, **kwargs)  # type: ignore
 
     @classmethod
     def _get_class_attrs(cls, wrapped, decorator, instance_methods_only):
