@@ -50,26 +50,6 @@ def intercept(
     :param include_context: if True, the previous exception will
         be included in the exception context.
     """
-    try:
-        return decorated(*decorated.args, **decorated.kwargs)
-
-    except catch as exc:
-        if handler is not None:
-            handler(exc)
-
-        if isinstance(reraise, bool):
-            if reraise:
-                raise
-
-        elif reraise is not None:
-
-            if err_msg is not None:
-                new_exc = reraise(err_msg)
-            else:
-                new_exc = reraise(str(exc))
-
-            context = exc if include_context else None
-            raise_from(new_exc, context)
 
 
 def log_call(decorated, logger=None, level="info", format_str=LOG_CALL_FMT_STR):
