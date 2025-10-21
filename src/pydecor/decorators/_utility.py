@@ -113,30 +113,31 @@ class ClassWrapper(object):
         self.__wrapped__ = self.__wrapped__(*args, **kwargs)  # type: ignore
 
     def __getattribute__(self, item):
-
-        if item in ("__wrapped__", "__decorator__", "__decoropts__"):
+        """TODO: Implement this function"""
+        # First, try to get the attribute from the wrapper class itself
+        try:
             return object.__getattribute__(self, item)
-
-        wrapped = object.__getattribute__(self, "__wrapped__")
+        except AttributeError:
+            pass
+    
+        # Get the wrapped instance and other wrapper attributes
+        wrapped = object.__getattribute__(self, '__wrapped__')
+        decorator = object.__getattribute__(self, '__decorator__')
+        decoropts = object.__getattribute__(self, '__decoropts__')
+    
+        # Get the attribute from the wrapped instance
         attr = getattr(wrapped, item)
-
-        if attr is None:
-            raise AttributeError
-
-        if ismethod(attr) or isfunction(attr):
-            cls = object.__getattribute__(self, "__class__")
-            decoropts = object.__getattribute__(cls, "__decoropts__")
-            decor = object.__getattribute__(cls, "__decorator__")
-
-            if decoropts["instance_methods_only"]:
-                cls_attr = object.__getattribute__(cls, item)
-                if type(cls_attr) is classmethod:
-                    return attr
-                if type(cls_attr) is staticmethod:
-                    return attr
-
-            return decor(attr)
-
+    
+        # If we're only decorating instance methods and this is a method
+        if decoropts.get('instance_methods_only', False):
+            # Check if this attribute is a method on the wrapped class
+            wrapped_class = wrapped.__class__
+            if hasattr(wrapped_class, item):
+                class_attr = getattr(wrapped_class, item)
+                # If it's a function (instance method), apply the decorator
+                if isfunction(class_attr) or ismethod(attr):
+                    return decorator(attr)
+    
         return attr
 
     @classmethod
