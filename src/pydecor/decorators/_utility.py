@@ -140,46 +140,6 @@ class ClassWrapper(object):
         return attr
 
     @classmethod
-    def _get_class_attrs(cls, wrapped, decorator, instance_methods_only):
-        """Get the attrs for a new class instance
-
-        :param type wrapped: a reference to the class to be wrapped
-        :param Union[FunctionType,MethodType,type] decorator:
-            the decorator to apply to the
-            functions and methods of the wrapped class
-        """
-        attrs = {}
-
-        for k, v in wrapped.__dict__.items():
-            if not k.startswith("__"):
-                if not instance_methods_only:
-                    if type(v) is classmethod:
-                        attrs[k] = partial(decorator(v.__func__), wrapped)
-                    elif type(v) is staticmethod:
-                        if PY2:
-                            attrs[k] = staticmethod(
-                                partial(decorator(v.__func__))
-                            )
-                        else:
-                            attrs[k] = decorator(v.__func__)
-                    else:
-                        attrs[k] = v
-                else:
-                    attrs[k] = v
-
-        attrs.update(
-            {
-                "__wrapped__": wrapped,
-                "__decorator__": decorator,
-                "__decoropts__": {  # type: ignore
-                    "instance_methods_only": instance_methods_only
-                },
-            }
-        )
-
-        return attrs
-
-    @classmethod
     def wrap(cls, wrapped, decorator, instance_methods_only=False):
         """Return a new class wrapping the passed class
 
