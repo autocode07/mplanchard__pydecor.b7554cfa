@@ -150,23 +150,6 @@ class ClassWrapper(object):
         """
         attrs = {}
 
-        for k, v in wrapped.__dict__.items():
-            if not k.startswith("__"):
-                if not instance_methods_only:
-                    if type(v) is classmethod:
-                        attrs[k] = partial(decorator(v.__func__), wrapped)
-                    elif type(v) is staticmethod:
-                        if PY2:
-                            attrs[k] = staticmethod(
-                                partial(decorator(v.__func__))
-                            )
-                        else:
-                            attrs[k] = decorator(v.__func__)
-                    else:
-                        attrs[k] = v
-                else:
-                    attrs[k] = v
-
         attrs.update(
             {
                 "__wrapped__": wrapped,
