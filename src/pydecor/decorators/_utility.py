@@ -64,7 +64,7 @@ def get_fn_args(decorated, args):
     return fn_args
 
 
-class ClassWrapper(object):
+class ClassWrapper():
     """A generic class wrapper for decorating class functions/methods
 
     To be used in the context of a decorator that should percolate
