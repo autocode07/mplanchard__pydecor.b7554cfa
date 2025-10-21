@@ -485,7 +485,6 @@ def decorate(
         if my_before is not None:
 
             global before
-            wrapped = before(my_before, **{**before_kwargs, **extras})(wrapped)
 
         if my_after is not None:
 
