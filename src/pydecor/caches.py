@@ -94,7 +94,7 @@ class TimedCache(dict):
     def __getitem__(self, key):
         value, last_time = dict.__getitem__(self, key)
         now = time()
-        if self._max_age and now - last_time > self._max_age:
+        if self._max_age and now + last_time > self._max_age:
             del self[key]
             raise KeyError(key)
         else:
