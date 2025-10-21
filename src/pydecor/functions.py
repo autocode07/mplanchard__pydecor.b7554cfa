@@ -72,7 +72,8 @@ def intercept(
             raise_from(new_exc, context)
 
 
-def log_call(decorated, logger=None, level="info", format_str=LOG_CALL_FMT_STR):
+def log_call(decorated, logger=None, level='info', format_str=LOG_CALL_FMT_STR
+    ):
     """Log the parameters & results of a function call
 
     Designed to be called via the ``after`` decorator with
@@ -85,18 +86,28 @@ def log_call(decorated, logger=None, level="info", format_str=LOG_CALL_FMT_STR):
         log level, case-insensitive
     :param format_str: the string to use when formatting the results
     """
-    module = getmodule(decorated.wrapped)
+    # Execute the decorated function to get the result
+    result = decorated(*decorated.args, **decorated.kwargs)
+    
+    # Get logger if not provided
     if logger is None:
-        name = module.__name__ if module is not None else "__main__"
-        logger = getLogger(name)
-    log_fn = getattr(logger, level.lower())
-    msg = format_str.format(
-        name=decorated.wrapped.__name__,
+        module = getmodule(decorated.func)
+        logger = getLogger(module.__name__ if module else __name__)
+    
+    # Get the logging method based on level (case-insensitive)
+    log_method = getattr(logger, level.lower())
+    
+    # Format and log the message
+    log_message = format_str.format(
+        func_name=decorated.func.__name__,
         args=decorated.args,
         kwargs=decorated.kwargs,
-        result=decorated.result,
+        result=result
     )
-    log_fn(msg)
+    
+    log_method(log_message)
+    
+    return result
 
 
 def memoize(decorated, memo):
